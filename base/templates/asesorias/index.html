@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Tutoriza - Asesorías{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Bienvenid@, {{ usuario.nombre }}</h1>
+    <a href="/asesorias/nueva" class="btn btn-primary">
+      <i class="bi bi-plus-circle me-1"></i>Solicitar Asesoría
+    </a>
+  </div>
+
+  {# Mensajes flash #}
+  {% with messages = get_flashed_messages(category_filter=['exito']) %}
+  {% if messages %}
+  <div class="alert alert-success" role="alert">
+  {% for message in messages %}{{ message }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% with messages = get_flashed_messages(category_filter=['cita']) %}
+  {% if messages %}
+  <div class="alert alert-danger" role="alert">
+  {% for message in messages %}{{ message }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <h2 class="mb-4">Todas las Asesorías</h2>
+  
+  {% if asesorias %}
+  <div class="row">
+    {% for asesoria in asesorias %}
+    <div class="col-12 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <div class="col-md-3">
+              <h5 class="card-title mb-1">{{ asesoria.materia }}</h5>
+              <small class="text-muted">{{ asesoria.fecha | format_date('%d %B') }}</small>
+            </div>
+            <div class="col-md-3">
+              <p class="mb-1"><strong>Solicitante:</strong> {{ asesoria.solicitante_nombre or asesoria.solicitante }}</p>
+            </div>
+            <div class="col-md-2">
+              <p class="mb-1"><strong>Duración:</strong> {{ asesoria.duracion }} horas</p>
+            </div>
+            <div class="col-md-4 text-end">
+              <a href="/asesorias/{{ asesoria.id }}" class="btn btn-sm btn-outline-primary">Ver</a>
+              {% if asesoria.usuario_id == session.get('usuario_id') %}
+              <a href="/asesorias/editar/{{ asesoria.id }}" class="btn btn-sm btn-warning">Editar</a>
+              <form action="/asesorias/eliminar/{{ asesoria.id }}" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta asesoría?')">Borrar</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <h4 class="text-muted">No hay asesorías programadas</h4>
+    <p class="text-muted">Solicita tu primera asesoría para comenzar</p>
+    <a href="/asesorias/nueva" class="btn btn-primary">Solicitar Asesoría</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

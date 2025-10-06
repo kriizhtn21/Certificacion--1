@@ -1,0 +1,23 @@
+# Entornos virtuales
+
+venv/
+env/
+.venv/
+.env/
+env-todo/
+
+# Achivos de Python
+
+__pycache__/
+
+
+# Archhivos comunes de data bases
+*.sqlite3
+*.db
+
+# Archivos de sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

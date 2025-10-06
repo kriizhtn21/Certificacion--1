@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Detalle de Asesoría{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ asesoria.materia }}</h1>
+    <div>
+      <a href="/asesorias" class="btn btn-outline-secondary me-2">Inicio</a>
+      <a href="/usuarios/logout" class="btn btn-outline-danger">Cerrar Sesión</a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Información de la Asesoría</h5>
+          <p><strong>Materia:</strong> {{ asesoria.materia }}</p>
+          <p><strong>Fecha:</strong> {{ asesoria.fecha | format_date('%d de %B de %Y') }}</p>
+          <p><strong>Solicitante:</strong> {{ asesoria.solicitante_nombre or asesoria.solicitante }}</p>
+          <p><strong>Duración:</strong> {{ asesoria.duracion }} horas</p>
+          {% if asesoria.descripcion %}
+          <p><strong>Notas:</strong></p>
+          <p>{{ asesoria.descripcion }}</p>
+          {% endif %}
+        </div>
+      </div>
+      
+      {% if asesoria.usuario_id == session.get('usuario_id') %}
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6 class="card-title">Gestión de Tutor</h6>
+          <p><strong>Tutor Actual:</strong> {{ asesoria.tutor_nombre }}</p>
+          <form action="/asesorias/cambiar-tutor/{{ asesoria.id }}" method="post" class="d-flex gap-2 align-items-end">
+            <div class="flex-grow-1">
+              <label for="nuevo_tutor_id" class="form-label">Tutor</label>
+              <select class="form-control" id="nuevo_tutor_id" name="tutor_id" required>
+                <option value="">Selecciona un tutor</option>
+                {% for tutor in tutores %}
+                <option value="{{ tutor.id }}" {% if tutor.id == asesoria.tutor_id %}selected{% endif %}>{{ tutor.nombre_completo }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Cambiar Tutor</button>
+          </form>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">Acciones</h6>
+          {% if asesoria.usuario_id == session.get('usuario_id') %}
+          <a href="/asesorias/editar/{{ asesoria.id }}" class="btn btn-warning btn-sm w-100 mb-2">Editar</a>
+          <form action="/asesorias/eliminar/{{ asesoria.id }}" method="post">
+            <button type="submit" class="btn btn-danger btn-sm w-100" onclick="return confirm('¿Eliminar esta asesoría?')">Eliminar</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
